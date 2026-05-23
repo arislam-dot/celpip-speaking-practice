@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CELPIP Speaking Practice</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: #1e2d45;
+    --accent: #00d4aa;
+    --accent2: #ff6b6b;
+    --accent3: #ffd93d;
+    --text: #e8edf5;
+    --text-muted: #6b7fa3;
+    --prep: #ffd93d;
+    --speak: #00d4aa;
+    --done: #6b7fa3;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Outfit', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,170,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,170,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* SCREENS */
+  .screen { display: none; position: relative; z-index: 1; }
+  .screen.active { display: block; }
+
+  /* ── HOME ── */
+  #home {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    text-align: center;
+  }
+  .logo-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(0,212,170,0.1);
+    border: 1px solid rgba(0,212,170,0.3);
+    border-radius: 100px;
+    padding: 6px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 28px;
+  }
+  .logo-badge::before { content: '●'; font-size: 8px; animation: blink 1.5s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+  h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(36px, 6vw, 72px);
+    line-height: 1.1;
+    margin-bottom: 16px;
+  }
+  h1 em { font-style: italic; color: var(--accent); }
+  .subtitle { color: var(--text-muted); font-size: 18px; max-width: 480px; margin: 0 auto 48px; line-height: 1.6; }
+
+  .tasks-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    max-width: 960px;
+    width: 100%;
+    margin-bottom: 48px;
+  }
+  .task-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .task-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(0,212,170,0.08), transparent);
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+  .task-card:hover { border-color: var(--accent); transform: translateY(-3px); box-shadow: 0 12px 40px rgba(0,212,170,0.12); }
+  .task-card:hover::before { opacity: 1; }
+  .task-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--accent);
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+  .task-card h3 { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+  .task-card p { font-size: 13px; color: var(--text-muted); line-height: 1.5; margin-bottom: 16px; }
+  .task-meta {
+    display: flex; gap: 12px;
+  }
+  .chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 100px;
+    padding: 4px 10px;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  .chip.prep { color: var(--prep); background: rgba(255,217,61,0.1); }
+  .chip.speak { color: var(--speak); background: rgba(0,212,170,0.1); }
+
+  /* ── PRACTICE SCREEN ── */
+  #practice {
+    min-height: 100vh;
+    padding: 24px;
+    max-width: 800px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+  }
+  .top-bar {
+    display: flex; align-items: center; gap: 16px;
+    margin-bottom: 32px;
+  }
+  .back-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-size: 13px;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'Outfit', sans-serif;
+  }
+  .back-btn:hover { border-color: var(--accent); color: var(--text); }
+  .task-title-bar { flex: 1; }
+  .task-title-bar small {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .task-title-bar h2 { font-size: 20px; font-weight: 600; margin-top: 2px; }
+
+  /* Timer ring */
+  .timer-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 32px 0;
+  }
+  .timer-ring-wrap { position: relative; width: 160px; height: 160px; margin-bottom: 20px; }
+  .timer-ring-wrap svg { transform: rotate(-90deg); }
+  .ring-bg { fill: none; stroke: var(--surface2); stroke-width: 8; }
+  .ring-fg {
+    fill: none;
+    stroke-width: 8;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 1s linear, stroke 0.5s;
+  }
+  .timer-inner {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .timer-count {
+    font-family: 'DM Mono', monospace;
+    font-size: 36px;
+    font-weight: 500;
+    line-height: 1;
+  }
+  .timer-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 4px;
+  }
+  .timer-label.prep-label { color: var(--prep); }
+  .timer-label.speak-label { color: var(--speak); }
+  .timer-label.done-label { color: var(--done); }
+
+  .phase-indicator {
+    display: flex; gap: 8px;
+  }
+  .phase-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--border);
+    transition: background 0.3s;
+  }
+  .phase-dot.prep-active { background: var(--prep); box-shadow: 0 0 8px var(--prep); }
+  .phase-dot.speak-active { background: var(--speak); box-shadow: 0 0 8px var(--speak); }
+
+  /* Prompt card */
+  .prompt-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px;
+    margin-bottom: 24px;
+    position: relative;
+  }
+  .prompt-card h4 {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+    font-family: 'DM Mono', monospace;
+  }
+  .prompt-text { font-size: 16px; line-height: 1.7; color: var(--text); }
+  .prompt-image {
+    width: 100%;
+    border-radius: 12px;
+    margin-top: 16px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .scene-illustration {
+    width: 100%;
+    background: var(--surface2);
+    border-radius: 12px;
+    margin-top: 16px;
+    padding: 20px;
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.6;
+    border: 1px dashed var(--border);
+  }
+  .scene-illustration strong { color: var(--text); display: block; margin-bottom: 8px; }
+
+  /* Notes area */
+  .notes-area {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .notes-area label {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px;
+    color: var(--text-muted); font-family: 'DM Mono', monospace;
+    display: block; margin-bottom: 10px;
+  }
+  .notes-area textarea {
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    font-family: 'Outfit', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    resize: none;
+    outline: none;
+    min-height: 80px;
+  }
+  .notes-area textarea::placeholder { color: var(--text-muted); opacity: 0.5; }
+  .notes-area textarea:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* Recording visualizer */
+  .recording-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(0,212,170,0.06);
+    border: 1px solid rgba(0,212,170,0.2);
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 20px;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.4s ease;
+  }
+  .recording-bar.visible { opacity: 1; transform: translateY(0); }
+  .rec-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent2); animation: blink 1s infinite; flex-shrink: 0; }
+  .waveform { display: flex; align-items: center; gap: 3px; flex: 1; height: 30px; }
+  .wave-bar {
+    width: 3px;
+    background: var(--accent);
+    border-radius: 2px;
+    animation: wave 0.8s ease-in-out infinite;
+  }
+  @keyframes wave {
+    0%,100% { height: 4px; }
+    50% { height: 24px; }
+  }
+  .rec-label { font-size: 13px; color: var(--accent); font-weight: 500; }
+
+  /* Control buttons */
+  .controls { display: flex; gap: 12px; margin-top: auto; padding-top: 20px; }
+  .btn-primary {
+    flex: 1;
+    background: var(--accent);
+    color: #0a0e1a;
+    border: none;
+    border-radius: 12px;
+    padding: 16px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'Outfit', sans-serif;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(0,212,170,0.35); }
+  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+  .btn-secondary {
+    background: var(--surface2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 24px;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: 'Outfit', sans-serif;
+    transition: all 0.2s;
+  }
+  .btn-secondary:hover { border-color: var(--text-muted); }
+
+  /* ── FEEDBACK SCREEN ── */
+  #feedback {
+    min-height: 100vh;
+    padding: 24px;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+  .feedback-header {
+    text-align: center;
+    padding: 40px 0 32px;
+  }
+  .feedback-header h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 32px;
+    margin-bottom: 8px;
+  }
+  .feedback-header p { color: var(--text-muted); font-size: 15px; }
+
+  .score-row {
+    display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap;
+  }
+  .score-card {
+    flex: 1; min-width: 130px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    text-align: center;
+  }
+  .score-card .score-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 32px;
+    font-weight: 500;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .score-card .score-dim { font-size: 12px; color: var(--text-muted); }
+
+  .feedback-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+  .feedback-section h4 {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--accent);
+    margin-bottom: 14px;
+    font-family: 'DM Mono', monospace;
+  }
+  .feedback-section p { font-size: 15px; line-height: 1.7; color: var(--text); }
+  .feedback-section ul { padding-left: 20px; }
+  .feedback-section li { font-size: 14px; line-height: 1.8; color: var(--text-muted); margin-bottom: 4px; }
+  .feedback-section li::marker { color: var(--accent); }
+
+  .loading-state {
+    display: flex; flex-direction: column; align-items: center;
+    padding: 60px 0; gap: 20px;
+  }
+  .spinner {
+    width: 48px; height: 48px;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Dialog */
+  .dialog-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 100;
+    align-items: center; justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+  .dialog-overlay.open { display: flex; }
+  .dialog {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px;
+    max-width: 380px;
+    width: 90%;
+    text-align: center;
+  }
+  .dialog h3 { font-size: 20px; margin-bottom: 10px; }
+  .dialog p { color: var(--text-muted); font-size: 14px; margin-bottom: 24px; line-height: 1.6; }
+  .dialog-btns { display: flex; gap: 10px; }
+
+  /* Tooltip hints */
+  .hint-box {
+    background: rgba(255,217,61,0.08);
+    border: 1px solid rgba(255,217,61,0.2);
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    color: var(--prep);
+    line-height: 1.6;
+  }
+  .hint-box strong { display: block; margin-bottom: 4px; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; font-family: 'DM Mono', monospace; }
+
+  /* Response capture */
+  .response-area {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .response-area label {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px;
+    color: var(--text-muted); font-family: 'DM Mono', monospace;
+    display: block; margin-bottom: 10px;
+  }
+  .response-area textarea {
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    font-family: 'Outfit', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    resize: none;
+    outline: none;
+    min-height: 120px;
+  }
+  .response-area textarea::placeholder { color: var(--text-muted); opacity: 0.5; }
+
+  /* ── DONATION SECTION ── */
+  .donation-section {
+    max-width: 960px;
+    width: 100%;
+    margin: 0 auto 48px;
+    background: linear-gradient(135deg, rgba(0,212,170,0.07), rgba(255,217,61,0.05));
+    border: 1px solid rgba(0,212,170,0.2);
+    border-radius: 20px;
+    padding: 28px 32px;
+    text-align: center;
+  }
+  .donation-section h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    margin-bottom: 8px;
+  }
+  .donation-section p {
+    color: var(--text-muted);
+    font-size: 14px;
+    margin-bottom: 20px;
+    line-height: 1.6;
+  }
+  .donation-btns {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .don-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 24px;
+    border-radius: 12px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    border: none;
+  }
+  .don-btn.bmc {
+    background: #FFDD00;
+    color: #000;
+  }
+  .don-btn.bmc:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(255,221,0,0.35); }
+  .don-btn.paypal {
+    background: #003087;
+    color: #fff;
+  }
+  .don-btn.paypal:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,48,135,0.4); }
+  .don-icon { font-size: 18px; }
+
+  @media (max-width: 600px) {
+    .tasks-grid { grid-template-columns: 1fr; }
+    .score-row { flex-direction: column; }
+    .donation-section { padding: 24px 20px; }
+    .donation-btns { flex-direction: column; align-items: center; }
+    .don-btn { width: 100%; justify-content: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════ HOME ══════════ -->
+<div id="home" class="screen active">
+  <div class="logo-badge">CELPIP Speaking</div>
+  <h1>Practice Like<br>It's the <em>Real Test</em></h1>
+  <p class="subtitle">8টি Speaking Task — প্রতিটি বাস্তব টাইমার, প্রম্পট এবং AI ফিডব্যাক সহ।</p>
+  <div class="tasks-grid" id="tasksGrid"></div>
+  <p style="font-size:13px; color: var(--text-muted); margin-bottom: 40px;">AI feedback দেখতে আপনার উত্তর টাইপ করুন বা মাইক্রোফোন ব্যবহার করুন।</p>
+
+  <div class="donation-section">
+    <h3>☕ এই Tool টি কি কাজে লাগছে?</h3>
+    <p>এটি সম্পূর্ণ বিনামূল্যে তৈরি করা হয়েছে। যদি আপনার CELPIP preparation-এ সাহায্য হয়,<br>একটু support করলে আরও ভালো content তৈরি করতে পারব।</p>
+    <div class="donation-btns">
+      <a class="don-btn bmc" href="https://buymeacoffee.com/arislam" target="_blank" rel="noopener">
+        <span class="don-icon">☕</span> Buy Me a Coffee
+      </a>
+      <a class="don-btn paypal" href="https://www.paypal.com/donate/?business=R4WMQ7PBF89F2&no_recurring=0&currency_code=CAD" target="_blank" rel="noopener">
+        <span class="don-icon">💙</span> Donate via PayPal (CAD)
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ PRACTICE ══════════ -->
+<div id="practice" class="screen">
+  <div class="top-bar">
+    <button class="back-btn" onclick="showHome()">← Home</button>
+    <div class="task-title-bar">
+      <small id="pTaskNum">Task 1</small>
+      <h2 id="pTaskName">Giving Advice</h2>
+    </div>
+  </div>
+
+  <!-- Timer -->
+  <div class="timer-section">
+    <div class="timer-ring-wrap">
+      <svg width="160" height="160" viewBox="0 0 160 160">
+        <circle class="ring-bg" cx="80" cy="80" r="68"/>
+        <circle class="ring-fg" id="ringFg" cx="80" cy="80" r="68"/>
+      </svg>
+      <div class="timer-inner">
+        <div class="timer-count" id="timerCount">0:30</div>
+        <div class="timer-label" id="timerLabel">PREPARE</div>
+      </div>
+    </div>
+    <div class="phase-indicator">
+      <div class="phase-dot" id="dot1"></div>
+      <div class="phase-dot" id="dot2"></div>
+    </div>
+  </div>
+
+  <div class="hint-box" id="hintBox">
+    <strong>💡 Strategy Tip</strong>
+    <span id="hintText"></span>
+  </div>
+
+  <div class="prompt-card">
+    <h4>Task Prompt</h4>
+    <div class="prompt-text" id="promptText"></div>
+    <div class="scene-illustration" id="sceneBox" style="display:none"></div>
+  </div>
+
+  <div class="notes-area" id="notesArea">
+    <label>📝 Prep Notes (preparation সময়ে ব্যবহার করুন)</label>
+    <textarea id="notesInput" placeholder="Key points, vocabulary, structure লিখুন..." rows="3"></textarea>
+  </div>
+
+  <div class="recording-bar" id="recordingBar">
+    <div class="rec-dot"></div>
+    <div class="waveform" id="waveform"></div>
+    <span class="rec-label">Speaking...</span>
+  </div>
+
+  <div class="response-area" id="responseArea" style="display:none">
+    <label>🎙️ Your Response (speaking সময়ে এখানে লিখুন — অথবা শুধু বলুন)</label>
+    <textarea id="responseInput" placeholder="আপনার উত্তর এখানে টাইপ করুন..."></textarea>
+  </div>
+
+  <div class="controls">
+    <button class="btn-secondary" id="skipBtn" onclick="skipPhase()">Skip Phase</button>
+    <button class="btn-primary" id="mainBtn" onclick="handleMainBtn()">Start Preparation</button>
+  </div>
+</div>
+
+<!-- ══════════ FEEDBACK ══════════ -->
+<div id="feedback" class="screen">
+  <div class="feedback-header">
+    <h2>Session Complete ✦</h2>
+    <p id="fbTaskLabel">Task 1 — Giving Advice</p>
+  </div>
+
+  <div id="feedbackContent">
+    <div class="loading-state" id="loadingState">
+      <div class="spinner"></div>
+      <p style="color:var(--text-muted)">AI ফিডব্যাক তৈরি হচ্ছে...</p>
+    </div>
+  </div>
+
+  <div style="display:flex; gap:12px; padding:24px 0;">
+    <button class="btn-secondary" style="flex:1" onclick="showHome()">← All Tasks</button>
+    <button class="btn-primary" style="flex:1" onclick="retryTask()">Try Again</button>
+  </div>
+</div>
+
+<!-- Skip confirm dialog -->
+<div class="dialog-overlay" id="skipDialog">
+  <div class="dialog">
+    <h3>Phase Skip?</h3>
+    <p>এই phase এর টাইমার বাকি আছে। Skip করলে পরের phase শুরু হবে।</p>
+    <div class="dialog-btns">
+      <button class="btn-secondary" style="flex:1" onclick="closeDialog()">Cancel</button>
+      <button class="btn-primary" style="flex:1" onclick="confirmSkip()">Skip</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const TASKS = [
+  {
+    id: 1,
+    title: "Giving Advice",
+    desc: "কোনো সমস্যায় বন্ধু বা পরিচিত কাউকে পরামর্শ দিন।",
+    prepTime: 30,
+    speakTime: 90,
+    hint: "পরামর্শ দেওয়ার সময় কারণ সহ বলুন। 'You should... because...' structure ব্যবহার করুন।",
+    prompts: [
+      {
+        text: "Your friend Alex just moved to a new city for a job and is feeling very lonely and disconnected. He barely knows anyone there and is finding it hard to make friends. He has reached out to you for advice. What would you tell him?",
+        scene: null
+      },
+      {
+        text: "Your colleague Maria is stressed because she has too many tasks at work and cannot manage her time well. She often stays late and still doesn't finish everything. What advice would you give her?",
+        scene: null
+      }
+    ]
+  },
+  {
+    id: 2,
+    title: "Talking About a Personal Experience",
+    desc: "নিজের জীবনের একটি অভিজ্ঞতা বর্ণনা করুন।",
+    prepTime: 30,
+    speakTime: 60,
+    hint: "Past tense ব্যবহার করুন। Who, What, When, Where, How — এই পয়েন্টগুলো কভার করুন।",
+    prompts: [
+      {
+        text: "Describe a time when you had to make a difficult decision. What was the situation? What did you decide? How did it turn out?",
+        scene: null
+      },
+      {
+        text: "Talk about a moment when you felt very proud of yourself. What happened? Why did it make you feel that way?",
+        scene: null
+      }
+    ]
+  },
+  {
+    id: 3,
+    title: "Describing a Scene",
+    desc: "একটি ছবি বা দৃশ্য বিস্তারিতভাবে বর্ণনা করুন।",
+    prepTime: 30,
+    speakTime: 60,
+    hint: "Present continuous tense ব্যবহার করুন (is doing, are playing). Location words: in the foreground/background, on the left/right।",
+    prompts: [
+      {
+        text: "Look at the scene below and describe what you see. Talk about the people, the setting, and what is happening.",
+        scene: `<strong>🖼 Scene: A Busy City Farmers Market</strong>
+It is a sunny Saturday morning. There are many stalls set up in an outdoor market square. On the left, a vendor is arranging colorful vegetables — red tomatoes, green peppers, and yellow corn. In the center, a family with two young children is looking at fresh fruit. The children look excited. In the background, people are walking between stalls. Some are carrying cloth bags. A dog is sitting beside one of the stalls. On the right, a woman is handing money to a vendor while holding a bunch of flowers.`
+      },
+      {
+        text: "Describe what is happening in the scene below in as much detail as possible.",
+        scene: `<strong>🖼 Scene: A University Library</strong>
+It is afternoon in a large university library. In the foreground, a young man is sitting at a desk with headphones on, looking at his laptop. Beside him, a stack of textbooks is piled up. In the middle of the room, two female students are having a quiet discussion over some notes. One is pointing at a page. In the background, shelves of books stretch from floor to ceiling. A librarian is helping an older student find a book on one of the upper shelves. Near the window, a student is sleeping with her head resting on her arms.`
+      }
+    ]
+  },
+  {
+    id: 4,
+    title: "Making Predictions",
+    desc: "একটি পরিস্থিতি দেখে কী হবে তা অনুমান করুন।",
+    prepTime: 30,
+    speakTime: 60,
+    hint: "'I think...', 'It seems like...', 'Probably...', 'I predict...' — এই phrases ব্যবহার করুন।",
+    prompts: [
+      {
+        text: "Look at the scene below and make predictions about what is about to happen or what will happen next.",
+        scene: `<strong>🖼 Scene: Office Meeting Gone Tense</strong>
+A meeting is happening in a glass-walled conference room. The manager, a woman in her 40s, is standing at the head of the table with her arms crossed. She looks upset. On the whiteboard behind her, there is a chart showing declining sales figures. Three team members are sitting around the table — one looks worried, one is looking at their phone (which seems inappropriate), and one is taking notes. There is an empty chair with a name card that reads "David" — he is absent from the meeting.`
+      }
+    ]
+  },
+  {
+    id: 5,
+    title: "Comparing and Persuading",
+    desc: "দুটি বিকল্পের মধ্যে তুলনা করে একটি বেছে নেওয়ার পক্ষে যুক্তি দিন।",
+    prepTime: 60,
+    speakTime: 60,
+    hint: "Comparison words ব্যবহার করুন: 'While X offers..., Y provides...' — শেষে স্পষ্ট সিদ্ধান্ত জানান।",
+    prompts: [
+      {
+        text: "Your friend is deciding between two job offers:\n\nOption A: A well-known large company. Higher salary ($80,000/year), but long hours (60 hrs/week), little flexibility, formal culture.\n\nOption B: A small startup. Lower salary ($55,000/year), but flexible hours, exciting projects, and strong growth potential.\n\nYour friend is 28 years old, has student loan debt, and loves creative work. Compare both options and persuade your friend toward the better choice.",
+        scene: null
+      }
+    ]
+  },
+  {
+    id: 6,
+    title: "Dealing With a Difficult Situation",
+    desc: "একটি চ্যালেঞ্জিং পরিস্থিতিতে কী করবেন তা বলুন।",
+    prepTime: 60,
+    speakTime: 60,
+    hint: "আপনার পরিকল্পনা ধাপে ধাপে বলুন: First I would... Then I would... Finally...",
+    prompts: [
+      {
+        text: "You are a supervisor at a warehouse. One morning, you arrive to find that two of your team members have called in sick on the busiest shipping day of the month. You have a large order that must go out today or the company will lose the contract. What steps would you take to handle this situation?",
+        scene: null
+      }
+    ]
+  },
+  {
+    id: 7,
+    title: "Expressing Opinions",
+    desc: "একটি বিষয়ে নিজের মতামত স্পষ্টভাবে ব্যক্ত করুন।",
+    prepTime: 30,
+    speakTime: 90,
+    hint: "আপনার মতামতের পক্ষে ২-৩টি কারণ দিন। 'In my opinion...', 'I strongly believe...' দিয়ে শুরু করুন।",
+    prompts: [
+      {
+        text: "Some people believe that employees should be allowed to work from home permanently. Others feel that working from the office is more productive and important for team culture. What is your opinion on this issue? Give reasons and examples to support your view.",
+        scene: null
+      },
+      {
+        text: "Some cities are considering banning personal cars from their downtown areas to reduce traffic and pollution. Do you think this is a good idea? Explain your position with specific reasons.",
+        scene: null
+      }
+    ]
+  },
+  {
+    id: 8,
+    title: "Describing an Unusual Situation",
+    desc: "একটি অস্বাভাবিক বা অপ্রত্যাশিত পরিস্থিতি বর্ণনা করুন।",
+    prepTime: 30,
+    speakTime: 60,
+    hint: "ঘটনার sequence ঠিক রাখুন। 'Suddenly...', 'All of a sudden...', 'Before I knew it...' ব্যবহার করুন।",
+    prompts: [
+      {
+        text: "Look at the scene below and talk about what unusual thing is happening and how the people might be reacting.",
+        scene: `<strong>🖼 Scene: Power Outage at a Grocery Store</strong>
+It is a busy Friday evening at a large grocery store. Suddenly, all the lights have gone out. The only light comes from the emergency exit signs glowing red and some people's phone flashlights. Near the checkout, a cashier looks confused — the register screens are all black. A woman is clutching her shopping cart tightly and looking around nervously. A child near the cereal aisle is laughing and pointing his flashlight at the ceiling, making shadow puppets. Two staff members near the entrance are talking urgently into walkie-talkies. Near the frozen food section, a man quickly grabs several items and puts them in his cart before the freezers lose their cold.`
+      }
+    ]
+  }
+];
+
+let currentTask = null;
+let currentPrompt = null;
+let phase = 'idle'; // idle, prep, speak, done
+let timer = null;
+let timeLeft = 0;
+let totalTime = 0;
+let CIRCUMFERENCE = 2 * Math.PI * 68;
+
+// Build home grid
+function buildHome() {
+  const grid = document.getElementById('tasksGrid');
+  grid.innerHTML = '';
+  TASKS.forEach(t => {
+    const card = document.createElement('div');
+    card.className = 'task-card';
+    card.innerHTML = `
+      <div class="task-num">Task ${t.id} of 8</div>
+      <h3>${t.title}</h3>
+      <p>${t.desc}</p>
+      <div class="task-meta">
+        <span class="chip prep">⏱ ${t.prepTime}s prep</span>
+        <span class="chip speak">🎙 ${t.speakTime}s speak</span>
+      </div>
+    `;
+    card.onclick = () => startTask(t);
+    grid.appendChild(card);
+  });
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+function showHome() {
+  clearTimer();
+  phase = 'idle';
+  showScreen('home');
+}
+
+function startTask(task) {
+  currentTask = task;
+  const prompts = task.prompts;
+  currentPrompt = prompts[Math.floor(Math.random() * prompts.length)];
+
+  document.getElementById('pTaskNum').textContent = `Task ${task.id} of 8`;
+  document.getElementById('pTaskName').textContent = task.title;
+  document.getElementById('promptText').textContent = currentPrompt.text;
+  document.getElementById('hintText').textContent = task.hint;
+
+  const sceneBox = document.getElementById('sceneBox');
+  if (currentPrompt.scene) {
+    sceneBox.innerHTML = currentPrompt.scene;
+    sceneBox.style.display = 'block';
+  } else {
+    sceneBox.style.display = 'none';
+  }
+
+  document.getElementById('notesInput').value = '';
+  document.getElementById('notesInput').disabled = false;
+  document.getElementById('responseInput').value = '';
+  document.getElementById('responseArea').style.display = 'none';
+  document.getElementById('recordingBar').classList.remove('visible');
+
+  phase = 'idle';
+  document.getElementById('mainBtn').textContent = 'Start Preparation';
+  document.getElementById('mainBtn').disabled = false;
+  document.getElementById('skipBtn').disabled = false;
+
+  setTimerDisplay(task.prepTime, 'PREPARE', 'prep');
+  document.getElementById('dot1').className = 'phase-dot';
+  document.getElementById('dot2').className = 'phase-dot';
+
+  showScreen('practice');
+}
+
+function handleMainBtn() {
+  if (phase === 'idle') {
+    startPrep();
+  } else if (phase === 'prep') {
+    startSpeak();
+  } else if (phase === 'speak') {
+    endSession();
+  }
+}
+
+function startPrep() {
+  phase = 'prep';
+  document.getElementById('mainBtn').textContent = 'Skip to Speaking';
+  document.getElementById('dot1').className = 'phase-dot prep-active';
+  document.getElementById('notesInput').disabled = false;
+
+  startTimerPhase(currentTask.prepTime, 'PREPARE', 'prep-label', () => startSpeak());
+}
+
+function startSpeak() {
+  clearTimer();
+  phase = 'speak';
+  document.getElementById('mainBtn').textContent = 'Finish & Get Feedback';
+  document.getElementById('notesInput').disabled = true;
+  document.getElementById('dot1').className = 'phase-dot';
+  document.getElementById('dot2').className = 'phase-dot speak-active';
+
+  // Show recording bar + response area
+  document.getElementById('recordingBar').classList.add('visible');
+  document.getElementById('responseArea').style.display = 'block';
+  buildWaveform();
+
+  startTimerPhase(currentTask.speakTime, 'SPEAKING', 'speak-label', () => endSession());
+}
+
+function buildWaveform() {
+  const wf = document.getElementById('waveform');
+  wf.innerHTML = '';
+  for (let i = 0; i < 28; i++) {
+    const b = document.createElement('div');
+    b.className = 'wave-bar';
+    b.style.animationDelay = `${(i * 0.06) % 0.8}s`;
+    wf.appendChild(b);
+  }
+}
+
+function endSession() {
+  clearTimer();
+  phase = 'done';
+  document.getElementById('recordingBar').classList.remove('visible');
+  showFeedback();
+}
+
+function skipPhase() {
+  if (phase === 'idle') return;
+  if (phase === 'prep') {
+    document.getElementById('skipDialog').classList.add('open');
+  } else if (phase === 'speak') {
+    document.getElementById('skipDialog').classList.add('open');
+  }
+}
+function closeDialog() { document.getElementById('skipDialog').classList.remove('open'); }
+function confirmSkip() {
+  closeDialog();
+  if (phase === 'prep') startSpeak();
+  else if (phase === 'speak') endSession();
+}
+
+function startTimerPhase(seconds, label, labelClass, callback) {
+  timeLeft = seconds;
+  totalTime = seconds;
+
+  const ringFg = document.getElementById('ringFg');
+  ringFg.style.strokeDasharray = CIRCUMFERENCE;
+
+  function tick() {
+    setTimerDisplay(timeLeft, label, labelClass);
+    const progress = timeLeft / totalTime;
+    const offset = CIRCUMFERENCE * (1 - progress);
+    ringFg.style.strokeDashoffset = offset;
+
+    if (labelClass === 'prep-label') ringFg.style.stroke = '#ffd93d';
+    else ringFg.style.stroke = '#00d4aa';
+
+    if (timeLeft <= 0) {
+      callback();
+      return;
+    }
+    timeLeft--;
+    timer = setTimeout(tick, 1000);
+  }
+  tick();
+}
+
+function clearTimer() {
+  if (timer) { clearTimeout(timer); timer = null; }
+}
+
+function setTimerDisplay(secs, label, labelClass) {
+  const m = Math.floor(secs / 60);
+  const s = secs % 60;
+  document.getElementById('timerCount').textContent = `${m}:${s.toString().padStart(2,'0')}`;
+  const lbl = document.getElementById('timerLabel');
+  lbl.textContent = label;
+  lbl.className = `timer-label ${labelClass}`;
+}
+
+// ── FEEDBACK ──
+function retryTask() { startTask(currentTask); }
+
+async function showFeedback() {
+  const userResponse = document.getElementById('responseInput').value.trim();
+  const userNotes = document.getElementById('notesInput').value.trim();
+
+  document.getElementById('fbTaskLabel').textContent = `Task ${currentTask.id} — ${currentTask.title}`;
+  document.getElementById('feedbackContent').innerHTML = `
+    <div class="loading-state" id="loadingState">
+      <div class="spinner"></div>
+      <p style="color:var(--text-muted)">AI ফিডব্যাক তৈরি হচ্ছে...</p>
+    </div>
+  `;
+  showScreen('feedback');
+
+  if (!userResponse) {
+    document.getElementById('feedbackContent').innerHTML = `
+      <div class="feedback-section">
+        <h4>No Response Recorded</h4>
+        <p>আপনি কোনো উত্তর টাইপ করেননি। পরের বার speaking phase-এ আপনার উত্তর বাক্সে লিখুন — তাহলে আমি বিস্তারিত AI ফিডব্যাক দিতে পারব।</p>
+        <p style="margin-top:12px; color:var(--text-muted); font-size:14px;">📌 আপনি চাইলে এখনও নিচের টিপস দেখতে পারেন।</p>
+      </div>
+      ${getGenericTips()}
+    `;
+    return;
+  }
+
+  try {
+    const systemPrompt = `You are a professional CELPIP Speaking test evaluator. 
+The user just completed a CELPIP Speaking Task ${currentTask.id}: "${currentTask.title}".
+
+Evaluate their response across these 4 CELPIP dimensions:
+1. Coherence & Meaning (organization, ideas)
+2. Vocabulary (range, appropriateness)  
+3. Listenability (fluency, natural flow)
+4. Task Fulfillment (did they answer the prompt fully?)
+
+The test prompt was: "${currentPrompt.text}"
+
+Provide your evaluation ONLY as JSON (no markdown, no backticks):
+{
+  "scores": {
+    "coherence": 7,
+    "vocabulary": 6,
+    "listenability": 7,
+    "taskFulfillment": 8,
+    "overall": "7"
+  },
+  "strengths": ["point 1", "point 2", "point 3"],
+  "improvements": ["specific improvement 1", "specific improvement 2", "specific improvement 3"],
+  "betterPhrase": "Give one example of a sentence from their response rewritten in a more natural/advanced way",
+  "generalFeedback": "2-3 sentences of overall encouraging and specific feedback"
+}
+Scores should be on a scale of 1-12 (CELPIP scale). Be encouraging but honest.`;
+
+    const resp = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 1000,
+        system: systemPrompt,
+        messages: [{ role: "user", content: `My response was: "${userResponse}"` }]
+      })
+    });
+
+    const data = await resp.json();
+    const rawText = data.content.map(i => i.text || '').join('');
+    const clean = rawText.replace(/```json|```/g, '').trim();
+    const parsed = JSON.parse(clean);
+    renderFeedback(parsed);
+  } catch(e) {
+    document.getElementById('feedbackContent').innerHTML = `
+      <div class="feedback-section">
+        <h4>Feedback</h4>
+        <p>ফিডব্যাক লোড হতে সমস্যা হয়েছে। আপনার উত্তর রেকর্ড হয়েছে — নিচের সাধারণ টিপস দেখুন।</p>
+      </div>
+      ${getGenericTips()}
+    `;
+  }
+}
+
+function renderFeedback(fb) {
+  const s = fb.scores;
+  document.getElementById('feedbackContent').innerHTML = `
+    <div class="score-row">
+      <div class="score-card">
+        <div class="score-val">${s.overall}</div>
+        <div class="score-dim">Overall (CLB)</div>
+      </div>
+      <div class="score-card">
+        <div class="score-val" style="font-size:22px">${s.coherence}</div>
+        <div class="score-dim">Coherence</div>
+      </div>
+      <div class="score-card">
+        <div class="score-val" style="font-size:22px">${s.vocabulary}</div>
+        <div class="score-dim">Vocabulary</div>
+      </div>
+      <div class="score-card">
+        <div class="score-val" style="font-size:22px">${s.taskFulfillment}</div>
+        <div class="score-dim">Task Fulfill</div>
+      </div>
+    </div>
+
+    <div class="feedback-section">
+      <h4>✦ Overall Feedback</h4>
+      <p>${fb.generalFeedback}</p>
+    </div>
+
+    <div class="feedback-section">
+      <h4>✓ Strengths</h4>
+      <ul>${fb.strengths.map(s => `<li>${s}</li>`).join('')}</ul>
+    </div>
+
+    <div class="feedback-section">
+      <h4>↑ Areas to Improve</h4>
+      <ul>${fb.improvements.map(i => `<li>${i}</li>`).join('')}</ul>
+    </div>
+
+    <div class="feedback-section">
+      <h4>✎ Better Phrasing Example</h4>
+      <p style="font-style:italic; color:var(--accent)">"${fb.betterPhrase}"</p>
+    </div>
+  `;
+}
+
+function getGenericTips() {
+  const tips = {
+    1: ["আপনার পরামর্শ কমপক্ষে ২-৩টি কারণ সহ দিন।", "'You should... because...' structure ব্যবহার করুন।", "শেষে summary দিন।"],
+    2: ["Past tense সঠিকভাবে ব্যবহার করুন।", "Specific details দিন — সময়, স্থান, মানুষ।", "আবেগ ও অনুভূতি প্রকাশ করুন।"],
+    3: ["Present continuous tense ব্যবহার করুন।", "Location words: foreground, background, left, right।", "কমপক্ষে ৫টি ভিন্ন element describe করুন।"],
+    4: ["'I think... will probably...' structure ব্যবহার করুন।", "ছবির clues থেকে reasoning দিন।", "কমপক্ষে ৩টি prediction করুন।"],
+    5: ["দুটো option স্পষ্টভাবে compare করুন।", "শেষে decisively একটি বেছে নিন।", "Comparison words: whereas, on the other hand।"],
+    6: ["Step-by-step পরিকল্পনা দিন।", "Priority অনুযায়ী সাজান।", "Possible consequences নিয়ে কথা বলুন।"],
+    7: ["স্পষ্টভাবে opinion জানান।", "কমপক্ষে ২টি কারণ এবং ১টি example দিন।", "Counter-argument address করুন।"],
+    8: ["Sequence words ব্যবহার করুন: first, then, suddenly।", "Emotions ও reactions describe করুন।", "Sensory details যোগ করুন।"]
+  };
+  const taskTips = tips[currentTask.id] || tips[1];
+  return `
+    <div class="feedback-section">
+      <h4>💡 Tips for Task ${currentTask.id}</h4>
+      <ul>${taskTips.map(t => `<li>${t}</li>`).join('')}</ul>
+    </div>
+  `;
+}
+
+// Init
+buildHome();
+</script>
+</body>
+</html>
